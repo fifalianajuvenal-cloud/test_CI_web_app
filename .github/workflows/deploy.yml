@@ -1,0 +1,35 @@
+name: CI/CD Pipeline # anarana izay tiana hatao amin'ny workflow
+on:
+  push:
+    branches:
+      - main # manondro ny branch izay hiteraka ny workflow rehefa misy push
+  pull_request:
+    branches:
+      - main # manondro ny branch izay hiteraka ny workflow rehefa misy pull request
+env:
+    DOCKER_IMAGE_NAME: ci_web_app # anarana ho an'ny sary Docker
+jobs:
+#creation de nom pour le jobs
+  build-and-push:
+    runs-on: ubuntu-latest # manondro ny OS izay hihazakazaka ny workflow / ny dikanio dia mipush makany @ github actions de mijery ny action ataony ato @ deploy.yml / de misy action telo ny ataony / marihana fa commande docker daholo ny ao satria efa misy machine ubuntu condamne ao @ github actions / action1 = manao creation image / action2 = manao login na se conecter / action3 = manao push na mandefa ilay image any @ docker hub
+    steps:
+        - name: Checkout code # anarana ho an'ny dingana checkout na anarana commande checkout
+        - uses: actions/checkout@v3 # action izay manao checkout ny code avy @ repository / izany hoe raha tsy misy changement @ code / de raha misy changement @ code de executena ilay action
+        - name: setup docker buildx # anarana ho an'ny dingana setup na anarana commande setup
+        - uses: docker/setup-buildx-action@v3 # action izay manao setup ny build
+
+        - name: Login to Docker Hub # anarana ho an'ny dingana login na anarana commande login
+        - uses: docker/login-action@v2 # action izay manao login @ docker hub
+          with:
+              username: ${{ secrets.DOCKER_USERNAME }} # manondro ny anarana @ docker hub izay voatahiry ao @ github secrets
+              password: ${{ secrets.DOCKER_PASSWORD }} # manondro ny password @ docker hub izay voatahiry ao @ github secrets
+# hanao push ilay image any @ docker hub
+        - name: build and Push Docker Image # anarana ho an'ny dingana push na anarana commande push
+        - uses: docker/build-push-action@v4 # action izay manao build sy push @ docker hub
+          with:
+              context: . # manondro ny toerana misy ny Dockerfile
+              push: true # manondro fa hanao push ilay image any @ docker hub
+              tag: |
+                  ${{ secrets.DOCKER_USERNAME }}/${{ env.DOCKER_IMAGE_NAME }}:latest 
+                  ${{ secrets.DOCKER_USERNAME }}/${{ env.DOCKER_IMAGE_NAME }}:${{ github.sha }}
+# manondro ny anarana sy tag ho an'ny image izay haterina any @ docker hub
